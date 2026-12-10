@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    image: event-sync-service:local
+    ports:
+      - "8000:8000"
+    # Settings pass through from your shell; an empty value means the built-in default (see README).
+    environment:
+      BUSINESS_TZ: ${BUSINESS_TZ:-}
+      MATCH_THRESHOLD: ${MATCH_THRESHOLD:-}
+      MATCH_DATE_WINDOW_DAYS: ${MATCH_DATE_WINDOW_DAYS:-}
+      TIME_CONFLICT_TOLERANCE_MIN: ${TIME_CONFLICT_TOLERANCE_MIN:-}
+      INTERNAL_DOMAINS: ${INTERNAL_DOMAINS:-}
+    volumes:
+      # Edit data/*.json, then POST /api/sync (or press Re-sync): no rebuild needed.
+      - ./data:/app/data:ro

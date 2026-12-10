@@ -1,0 +1,1570 @@
+{
+  "components": {
+    "schemas": {
+      "Conflict": {
+        "description": "The two sources disagree about one field of the same meeting.",
+        "properties": {
+          "calendar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The calendar value, as display text.",
+            "title": "Calendar"
+          },
+          "crm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The CRM value, as display text.",
+            "title": "Crm"
+          },
+          "field": {
+            "description": "The field the sources disagree on, e.g. 'start', 'mode', 'status'.",
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "newer_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "crm",
+                  "calendar"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which record was created more recently: a hint only, never used to pick the shown value. Null if either creation time is missing or they are equal.",
+            "title": "Newer Source"
+          },
+          "related_fields": {
+            "description": "Other fields whose difference this one disagreement explains (reported once, here).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Related Fields",
+            "type": "array"
+          },
+          "severity": {
+            "description": "high: could send someone to the wrong time, place or a cancelled meeting; low: wording or detail differs.",
+            "enum": [
+              "high",
+              "low"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "shown": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The value the unified meeting shows.",
+            "title": "Shown"
+          }
+        },
+        "required": [
+          "field",
+          "related_fields",
+          "severity",
+          "crm",
+          "calendar",
+          "shown",
+          "newer_source",
+          "message"
+        ],
+        "title": "Conflict",
+        "type": "object"
+      },
+      "DuplicateGroup": {
+        "description": "Records from one source judged to describe the same meeting. The primary is kept; the rest are superseded.",
+        "properties": {
+          "primary_id": {
+            "title": "Primary Id",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "crm",
+              "calendar"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "superseded_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Superseded Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "primary_id",
+          "superseded_ids",
+          "reasons"
+        ],
+        "title": "DuplicateGroup",
+        "type": "object"
+      },
+      "DuplicateRef": {
+        "description": "A superseded same-source record, kept for display.",
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "primary_id": {
+            "title": "Primary Id",
+            "type": "string"
+          },
+          "raw": {
+            "additionalProperties": true,
+            "title": "Raw",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "system": {
+            "enum": [
+              "crm",
+              "calendar"
+            ],
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "id",
+          "primary_id",
+          "reason",
+          "created_at",
+          "raw"
+        ],
+        "title": "DuplicateRef",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "description": "Error body for 404 and 503 responses.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "FieldValue": {
+        "description": "One field of a unified meeting: the value shown, where it came from, and how the sources compare.",
+        "properties": {
+          "reason": {
+            "description": "One plain-English sentence explaining the status.",
+            "title": "Reason",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "crm",
+                  "calendar"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Source of the shown value; null when there is no value.",
+            "title": "Source"
+          },
+          "status": {
+            "description": "agree: equal; compatible: different but consistent; conflict: incompatible (see conflicts); missing: a source that could hold the value has none; single_source: only one source can have a value.",
+            "enum": [
+              "agree",
+              "compatible",
+              "conflict",
+              "missing",
+              "single_source"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The value shown for this field.",
+            "title": "Value"
+          },
+          "values": {
+            "$ref": "#/components/schemas/SourceValues",
+            "description": "Each source's own value (null where absent). Datetimes are ISO-8601 with offset; for start, a side whose time of day is unknown carries a bare date YYYY-MM-DD. For status these are the sources' raw words (e.g. 'Completed'), while value is canonical."
+          }
+        },
+        "required": [
+          "value",
+          "source",
+          "values",
+          "status",
+          "reason"
+        ],
+        "title": "FieldValue",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Health": {
+        "description": "Service health. ``degraded`` means there is no data yet, or the last sync failed (older data is served).",
+        "properties": {
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the most recent sync failed; null if it succeeded.",
+            "title": "Last Error"
+          },
+          "last_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the served data was produced (UTC).",
+            "title": "Last Sync At"
+          },
+          "meetings": {
+            "description": "Meetings currently served; 0 before the first successful sync.",
+            "title": "Meetings",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "meetings",
+          "last_sync_at",
+          "last_error"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "Issue": {
+        "description": "A data-quality finding about one source record (not a disagreement between sources).",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/IssueCode"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The raw source field, e.g. 'meeting_date'; null for record-level issues.",
+            "title": "Field"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "description": "error: the record can't be placed in time; warning: a value was repaired or is unusable; info: worth knowing, nothing lost.",
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "crm",
+              "calendar"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_id": {
+            "description": "The record the issue is about.",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "source",
+          "source_id",
+          "field",
+          "message"
+        ],
+        "title": "Issue",
+        "type": "object"
+      },
+      "IssueCode": {
+        "description": "Data-quality findings about a single record. Each value equals its name so it reads well in JSON.",
+        "enum": [
+          "DATE_REPAIRED",
+          "DATE_UNPARSEABLE",
+          "TIMEZONE_EXPLICIT",
+          "FORMAT_INCONSISTENT",
+          "EMAIL_REPAIRED",
+          "EMAIL_INVALID",
+          "PLACEHOLDER_VALUE",
+          "MISSING_FIELD",
+          "VALUE_UNRECOGNIZED",
+          "ID_INVALID",
+          "POSSIBLE_DUPLICATE"
+        ],
+        "title": "IssueCode",
+        "type": "string"
+      },
+      "MeetingFields": {
+        "properties": {
+          "attendees": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "client_company": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "client_name": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "end": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "is_recurring": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "location": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "meeting_link": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "start": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FieldValue"
+          },
+          "title": {
+            "$ref": "#/components/schemas/FieldValue"
+          }
+        },
+        "required": [
+          "title",
+          "start",
+          "end",
+          "client_name",
+          "client_company",
+          "owner",
+          "mode",
+          "location",
+          "meeting_link",
+          "attendees",
+          "status",
+          "notes",
+          "is_recurring"
+        ],
+        "title": "MeetingFields",
+        "type": "object"
+      },
+      "MeetingList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MeetingSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "description": "Number of meetings after filtering.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "MeetingList",
+        "type": "object"
+      },
+      "MeetingSummary": {
+        "description": "One row of the meeting list: the shown values plus counts of conflicts, issues and duplicates.",
+        "properties": {
+          "client_company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Company"
+          },
+          "client_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Name"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Match score in [0, 1]; null for single-source meetings.",
+            "title": "Confidence"
+          },
+          "conflict_count": {
+            "title": "Conflict Count",
+            "type": "integer"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "duplicate_count": {
+            "description": "Superseded same-source duplicates attached to this meeting.",
+            "title": "Duplicate Count",
+            "type": "integer"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "id": {
+            "description": "Stable meeting id; use it with GET /api/meetings/{meeting_id}.",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue_count": {
+            "description": "Data-quality issues across the meeting's records, duplicates included.",
+            "title": "Issue Count",
+            "type": "integer"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "match_status": {
+            "enum": [
+              "matched",
+              "crm_only",
+              "calendar_only"
+            ],
+            "title": "Match Status",
+            "type": "string"
+          },
+          "max_severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "high",
+                  "low"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest conflict severity; null if none.",
+            "title": "Max Severity"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "virtual",
+                  "in_person",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "sources": {
+            "description": "Member records: CRM first, then calendar.",
+            "items": {
+              "$ref": "#/components/schemas/SourceKey"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown start, ISO-8601 in the business time zone.",
+            "title": "Start"
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "tentative",
+              "cancelled",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "match_status",
+          "date",
+          "start",
+          "end",
+          "title",
+          "status",
+          "client_name",
+          "client_company",
+          "owner",
+          "mode",
+          "location",
+          "confidence",
+          "conflict_count",
+          "max_severity",
+          "issue_count",
+          "duplicate_count",
+          "sources"
+        ],
+        "title": "MeetingSummary",
+        "type": "object"
+      },
+      "ScoreBreakdown": {
+        "description": "Each matching signal in [0, 1], before weighting.",
+        "properties": {
+          "company": {
+            "title": "Company",
+            "type": "number"
+          },
+          "location": {
+            "title": "Location",
+            "type": "number"
+          },
+          "people": {
+            "title": "People",
+            "type": "number"
+          },
+          "time": {
+            "title": "Time",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "number"
+          }
+        },
+        "required": [
+          "people",
+          "company",
+          "title",
+          "time",
+          "location"
+        ],
+        "title": "ScoreBreakdown",
+        "type": "object"
+      },
+      "SourceKey": {
+        "description": "A source record by system and id.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "system": {
+            "enum": [
+              "crm",
+              "calendar"
+            ],
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "id"
+        ],
+        "title": "SourceKey",
+        "type": "object"
+      },
+      "SourceRef": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "raw": {
+            "additionalProperties": true,
+            "title": "Raw",
+            "type": "object"
+          },
+          "system": {
+            "enum": [
+              "crm",
+              "calendar"
+            ],
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "id",
+          "created_at",
+          "raw"
+        ],
+        "title": "SourceRef",
+        "type": "object"
+      },
+      "SourceValues": {
+        "description": "One field's value in each source (null where that source has none).",
+        "properties": {
+          "calendar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar"
+          },
+          "crm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crm"
+          }
+        },
+        "required": [
+          "crm",
+          "calendar"
+        ],
+        "title": "SourceValues",
+        "type": "object"
+      },
+      "SyncCounts": {
+        "properties": {
+          "calendar_only": {
+            "title": "Calendar Only",
+            "type": "integer"
+          },
+          "calendar_records": {
+            "description": "Records read from the calendar source.",
+            "title": "Calendar Records",
+            "type": "integer"
+          },
+          "conflicts_high": {
+            "title": "Conflicts High",
+            "type": "integer"
+          },
+          "conflicts_low": {
+            "title": "Conflicts Low",
+            "type": "integer"
+          },
+          "crm_only": {
+            "title": "Crm Only",
+            "type": "integer"
+          },
+          "crm_records": {
+            "description": "Records read from the CRM source.",
+            "title": "Crm Records",
+            "type": "integer"
+          },
+          "issues": {
+            "description": "Data-quality issues across all records.",
+            "title": "Issues",
+            "type": "integer"
+          },
+          "matched": {
+            "description": "Meetings found in both sources.",
+            "title": "Matched",
+            "type": "integer"
+          },
+          "meetings": {
+            "description": "Unified meetings produced.",
+            "title": "Meetings",
+            "type": "integer"
+          },
+          "superseded": {
+            "description": "Same-source duplicates attached to another record's meeting.",
+            "title": "Superseded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "crm_records",
+          "calendar_records",
+          "meetings",
+          "matched",
+          "crm_only",
+          "calendar_only",
+          "superseded",
+          "conflicts_high",
+          "conflicts_low",
+          "issues"
+        ],
+        "title": "SyncCounts",
+        "type": "object"
+      },
+      "SyncReport": {
+        "properties": {
+          "assumptions": {
+            "description": "Assumptions the reconciliation relies on, in plain English.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/SyncCounts"
+          },
+          "duplicate_groups": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateGroup"
+            },
+            "title": "Duplicate Groups",
+            "type": "array"
+          },
+          "generated_at": {
+            "description": "When this sync ran (UTC).",
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "issue_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Issue Counts",
+            "type": "object"
+          },
+          "settings": {
+            "additionalProperties": true,
+            "description": "Configuration in effect (data paths as file names only).",
+            "title": "Settings",
+            "type": "object"
+          },
+          "unmatched_calendar": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmatched Calendar",
+            "type": "array"
+          },
+          "unmatched_crm": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmatched Crm",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "counts",
+          "unmatched_crm",
+          "unmatched_calendar",
+          "duplicate_groups",
+          "issue_counts",
+          "settings",
+          "assumptions"
+        ],
+        "title": "SyncReport",
+        "type": "object"
+      },
+      "UnifiedMeeting": {
+        "description": "One real-world meeting, reconciled from its CRM and/or calendar records.",
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Match score in [0, 1]; null for single-source meetings.",
+            "title": "Confidence"
+          },
+          "conflicts": {
+            "description": "Where the two sources disagree, high severity first.",
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown date (business time zone); repeated from fields for sorting.",
+            "title": "Date"
+          },
+          "duplicates": {
+            "description": "Superseded same-source duplicates, kept for display.",
+            "items": {
+              "$ref": "#/components/schemas/DuplicateRef"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/MeetingFields",
+            "description": "Per-field values with their source and how the sources compare."
+          },
+          "id": {
+            "description": "Stable id derived from the member record ids.",
+            "title": "Id",
+            "type": "string"
+          },
+          "issues": {
+            "description": "Data-quality issues of the member and superseded records.",
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "match_reasons": {
+            "description": "One sentence per signal: people, company, title, time, location.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Match Reasons",
+            "type": "array"
+          },
+          "match_status": {
+            "enum": [
+              "matched",
+              "crm_only",
+              "calendar_only"
+            ],
+            "title": "Match Status",
+            "type": "string"
+          },
+          "score_breakdown": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Each match signal in [0, 1], before weighting."
+          },
+          "sources": {
+            "description": "Member records, CRM first, then calendar, with raw data.",
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown start; same as fields.start when a time is known.",
+            "title": "Start"
+          },
+          "status": {
+            "description": "Shown status (canonical); 'unknown' if neither source has one.",
+            "enum": [
+              "confirmed",
+              "tentative",
+              "cancelled",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "match_status",
+          "confidence",
+          "match_reasons",
+          "score_breakdown",
+          "date",
+          "start",
+          "end",
+          "title",
+          "status",
+          "fields",
+          "conflicts",
+          "issues",
+          "sources",
+          "duplicates"
+        ],
+        "title": "UnifiedMeeting",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Reconciles meeting records from a CRM and a calendar into one list, showing which source each value came from and where the sources disagree.",
+    "title": "Event Sync Service",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Service health",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/api/meetings": {
+      "get": {
+        "description": "Meetings in date order. All given filters must match. Meetings without a date are excluded when a date\nbound is given.",
+        "operationId": "listMeetings",
+        "parameters": [
+          {
+            "description": "crm: CRM-only meetings; calendar: calendar-only; both: matched across sources",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "crm",
+                    "calendar",
+                    "both"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "crm: CRM-only meetings; calendar: calendar-only; both: matched across sources",
+              "title": "Source"
+            }
+          },
+          {
+            "description": "Meetings with (true) or without (false) conflicts",
+            "in": "query",
+            "name": "has_conflicts",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Meetings with (true) or without (false) conflicts",
+              "title": "Has Conflicts"
+            }
+          },
+          {
+            "description": "Meetings with at least one conflict of this severity",
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "high",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Meetings with at least one conflict of this severity",
+              "title": "Severity"
+            }
+          },
+          {
+            "description": "Meetings with (true) or without (false) data issues",
+            "in": "query",
+            "name": "has_issues",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Meetings with (true) or without (false) data issues",
+              "title": "Has Issues"
+            }
+          },
+          {
+            "description": "Meetings with at least one issue of this code",
+            "in": "query",
+            "name": "issue_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssueCode"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Meetings with at least one issue of this code",
+              "title": "Issue Code"
+            }
+          },
+          {
+            "description": "Shown meeting status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "confirmed",
+                    "tentative",
+                    "cancelled",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Shown meeting status",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Earliest meeting date (inclusive)",
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Earliest meeting date (inclusive)",
+              "title": "Date From"
+            }
+          },
+          {
+            "description": "Latest meeting date (inclusive)",
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Latest meeting date (inclusive)",
+              "title": "Date To"
+            }
+          },
+          {
+            "description": "Case-insensitive text search over titles, notes, client, company, owner, location and attendees from both sources, plus meeting, record and duplicate ids",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive text search over titles, notes, client, company, owner, location and attendees from both sources, plus meeting, record and duplicate ids",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No successful sync yet"
+          }
+        },
+        "summary": "List unified meetings",
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
+    "/api/meetings/{meeting_id}": {
+      "get": {
+        "operationId": "getMeeting",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meeting_id",
+            "required": true,
+            "schema": {
+              "title": "Meeting Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedMeeting"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown meeting id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No successful sync yet"
+          }
+        },
+        "summary": "One meeting with per-field sources, conflicts, issues and raw records",
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
+    "/api/sync": {
+      "post": {
+        "operationId": "runSync",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Sync failed (previous data, if any, still served)"
+          }
+        },
+        "summary": "Re-read both sources and reconcile",
+        "tags": [
+          "sync"
+        ]
+      }
+    },
+    "/api/sync-report": {
+      "get": {
+        "operationId": "getSyncReport",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No successful sync yet"
+          }
+        },
+        "summary": "Summary of the last successful sync",
+        "tags": [
+          "sync"
+        ]
+      }
+    }
+  }
+}

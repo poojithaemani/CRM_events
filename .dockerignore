@@ -1,0 +1,13 @@
+# Keep the build context small and the image free of local environments, caches and tests.
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+**/.vite
+frontend/dist
+backend/tests
+.git
+.DS_Store
+**/.DS_Store
